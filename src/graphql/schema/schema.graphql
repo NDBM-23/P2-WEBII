@@ -1,0 +1,176 @@
+"""
+Usuario registrado en la tienda.
+"""
+type User {
+    name: String!
+    email: String!
+    orders: [Order!]!
+}
+
+"""
+Pedido realizado por un usuario.
+"""
+type Order {
+    id: ID!
+    user: User!
+    total: Float!
+    status: OrderStatus!
+    date: String!
+    products: [OrderProduct!]!
+}
+
+"""
+Producto incluido dentro de un pedido.
+"""
+type OrderProduct {
+    product: Product!
+    quantity: Int!
+    unitPrice: Float!
+}
+
+"""
+Producto disponible para los clientes de la tienda.
+"""
+type Product {
+    id: ID!
+    name: String!
+    description: String!
+    category: Category!
+    variants: [ProductVariant!]!
+}
+
+"""
+Variante de un producto con tamaño, precio y disponibilidad.
+"""
+type ProductVariant {
+    id: ID!
+    originalProduct: Product!
+    size: Size!
+    price: Float!
+    available: Boolean!
+}
+
+"""
+Categoría que agrupa productos relacionados.
+"""
+type Category {
+    id: ID!
+    name: String!
+    description: String!
+    products: [Product!]!
+}
+
+"""
+Tamaños disponibles para las variantes de los productos.
+"""
+enum Size {
+    SMALL
+    MEDIUM
+    LARGE
+}
+
+"""
+Estado actual de un pedido.
+"""
+enum OrderStatus {
+    CANCELLED
+    PENDING
+    PAID
+    SHIPPED
+    DELIVERED
+}
+
+"""
+Operaciones de consulta disponibles para los clientes.
+"""
+type Query {
+    order(orderId: ID!): Order!
+    orders: [Order!]!
+
+    product(productId: ID!): Product!
+    products(
+        categoryId: ID
+        size: Size
+        maxPrice: Float
+        page: Int
+        limit: Int
+    ): [Product!]!
+}
+
+"""
+Datos necesarios para registrar un nuevo usuario.
+"""
+input CreateUserInput {
+    name: String!
+    email: String!
+    password: String!
+}
+
+"""
+Datos opcionales para actualizar el usuario actual.
+"""
+input UpdateUserInput {
+    name: String
+    email: String
+    password: String
+}
+
+"""
+Contraseña necesaria para confirmar la eliminación de la cuenta.
+"""
+input DeleteUserInput {
+    password: String!
+}
+
+"""
+Producto y cantidad que se incluirán en un nuevo pedido.
+"""
+input CreateOrderProductInput {
+    productVariantId: ID!
+    quantity: Int!
+}
+
+"""
+Producto y cantidad que se agregarán a un pedido existente.
+"""
+input AddProductInput {
+    orderId: ID!
+    productVariantId: ID!
+    quantity: Int!
+}
+
+"""
+Productos que formarán un nuevo pedido.
+"""
+input CreateOrderInput {
+    products: [CreateOrderProductInput!]!
+}
+
+"""
+Datos necesarios para retirar un producto de un pedido.
+"""
+input RemoveProductInput {
+    orderId: ID!
+    productVariantId: ID!
+}
+
+"""
+Pedido que se desea cancelar.
+"""
+input CancelOrderInput {
+    orderId: ID!
+}
+
+"""
+Operaciones de escritura disponibles para los clientes.
+"""
+type Mutation {
+    createUser(input: CreateUserInput!): User!
+    updateUser(input: UpdateUserInput!): User!
+    deleteUser(input: DeleteUserInput!): Boolean!
+
+    createOrder(input: CreateOrderInput!): Order!
+    addProductToOrder(input: AddProductInput!): Order!
+    removeProductFromOrder(input: RemoveProductInput!): Order!
+    cancelOrder(input: CancelOrderInput!): Order!
+}
